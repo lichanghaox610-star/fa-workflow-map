@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>家庭动画 5 步工作流 &amp; Skill 架构双脑图</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #7c3aed;
+      --chart-3: #059669;
+      --chart-4: #ea580c;
+      --chart-5: #db2777;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    html[data-theme="dark"] {
+      --background: #191919;
+      --content: #202020;
+      --card: #252525;
+      --border: #363636;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #334155;
+      --secondary-foreground: #e2e8f0;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #60a5fa;
+      --chart-2: #a78bfa;
+      --chart-3: #34d399;
+      --chart-4: #fb923c;
+      --chart-5: #f472b6;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--content);
+      border: 1px solid var(--border);
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    .topbar-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .title-row h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .pill-status {
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--content);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+    }
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn:hover { background: var(--content); }
+    .btn-sm { padding: 4px 9px; border-radius: 6px; }
+    .tab-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    /* 主容器 */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+    .hidden { display: none !important; }
+
+    /* 双脑图主布局 */
+    .graph-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      min-height: 580px;
+    }
+    @media (min-width: 1024px) {
+      .graph-grid {
+        grid-template-columns: minmax(0, 1fr) 330px;
+      }
+    }
+    @media (min-width: 1280px) {
+      .graph-grid {
+        grid-template-columns: minmax(0, 1fr) 360px;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .canvas-panel { min-height: 500px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--content);
+      font-size: 12px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted-foreground);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .line-swatch {
+      width: 16px;
+      height: 2px;
+      display: inline-block;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+    .zoom-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      width: 44px;
+      text-align: center;
+      color: var(--muted-foreground);
+    }
+
+    /* SVG 视口 */
+    .viewport {
+      position: relative;
+      flex: 1;
+      min-height: 460px;
+      overflow: hidden;
+      user-select: none;
+      cursor: grab;
+      background-image: radial-gradient(color-mix(in srgb, var(--border) 75%, transparent) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .viewport:active { cursor: grabbing; }
+    #mindmap-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .canvas-hint {
+      pointer-events: none;
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .node-group { cursor: pointer; transition: opacity 0.2s ease; }
+    .node-group:hover .node-rect { filter: brightness(1.04); }
+    .edge-path { transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+    .dimmed { opacity: 0.16 !important; }
+
+    /* 详情侧栏 */
+    .detail-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--content);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .detail-head-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted-foreground);
+    }
+    .badge {
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .detail-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .detail-body h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .detail-summary {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--muted-foreground);
+      line-height: 1.65;
+    }
+    .detail-sec {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .detail-sec-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--foreground);
+      margin-bottom: 6px;
+    }
+    .detail-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12.5px;
+      color: var(--muted-foreground);
+    }
+    .detail-list li {
+      margin-bottom: 5px;
+      line-height: 1.6;
+    }
+
+    /* Tab 3 体检清单 */
+    .audit-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 24px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-label { font-size: 12px; color: var(--muted-foreground); }
+    .stat-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .stat-note { font-size: 12px; color: var(--muted-foreground); margin-top: 4px; }
+
+    .table-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--content);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .table-head h2 { margin: 0; font-size: 14px; font-weight: 700; }
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    thead th {
+      background: color-mix(in srgb, var(--content) 65%, transparent);
+      color: var(--muted-foreground);
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    .tag-ok {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: color-mix(in srgb, var(--success) 16%, transparent);
+      color: var(--success);
+      margin-bottom: 4px;
+    }
+
+    .cards-2col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .cards-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .principle-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .principle-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .num-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .principle-card h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    .principle-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted-foreground);
+      line-height: 1.7;
+    }
+
+    .detail-body::-webkit-scrollbar { width: 6px; }
+    .detail-body::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="title-row">
+          <h1>家庭动画 5 步制作流水线 · 全景双脑图</h1>
+          <span class="pill-status">已装 Skill 5/5 · 软链接唯一真身 · GitHub 私有托管</span>
+        </div>
+        <p class="subtitle">点击任意节点查看「白话原理解读 / 输入输出 / 关键红线」；在 Skill 关系图中点击节点可高亮完整上下游调用链</p>
+      </div>
+      <div class="tabs-bar">
+        <button class="btn tab-btn" data-tab="flow" data-active="true">① 全流程运转脑图</button>
+        <button class="btn tab-btn" data-tab="arch" data-active="false">② Skill 关系架构脑图</button>
+        <button class="btn tab-btn" data-tab="audit" data-active="false">③ 体检清单 &amp; 核心设计哲学</button>
+        <button id="btn-theme" class="btn" title="切换日间/夜间模式">🌓 主题</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- 视角 1 & 2 -->
+    <section id="graph-workspace" class="graph-grid">
+      <div class="panel canvas-panel">
+        <div class="toolbar">
+          <div id="canvas-legend" class="legend"></div>
+          <div class="controls">
+            <button id="btn-expand-all" class="btn btn-sm">展开全部</button>
+            <button id="btn-collapse-l2" class="btn btn-sm">仅看主干</button>
+            <button id="btn-clear-hl" class="btn btn-sm hidden">清除高亮</button>
+            <span class="sep"></span>
+            <button id="btn-zoom-out" class="btn btn-sm" title="缩小">－</button>
+            <span id="zoom-readout" class="zoom-val">100%</span>
+            <button id="btn-zoom-in" class="btn btn-sm" title="放大">＋</button>
+            <button id="btn-fit" class="btn btn-sm">适配全图</button>
+          </div>
+        </div>
+        <div id="svg-viewport" class="viewport">
+          <svg id="mindmap-svg"></svg>
+          <div class="canvas-hint">拖拽平移 · 滚轮缩放 · 点击节点看详情</div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="detail-head">
+          <span class="detail-head-title">节点深度解说</span>
+          <span id="detail-badge" class="badge">概览</span>
+        </div>
+        <div id="detail-body" class="detail-body"></div>
+      </aside>
+    </section>
+
+    <!-- 视角 3 -->
+    <section id="audit-workspace" class="audit-wrap hidden">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">主流程 Skill 稿件完成度</div>
+          <div class="stat-val" style="color: var(--success);">5 / 5</div>
+          <div class="stat-note">已全部收拢至 Ai视频Skill + 全局软链接</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Antigravity 全局已安装</div>
+          <div class="stat-val" style="color: var(--success);">5 / 5</div>
+          <div class="stat-note">流程 1～5 全部已注册并验证通过</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">独立可复用专业内核</div>
+          <div class="stat-val" style="color: var(--chart-1);">4 个</div>
+          <div class="stat-note">分镜导演 / 素材整理 / Seedance / HappyWan</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">路径与版本托管</div>
+          <div class="stat-val" style="color: var(--success);">0 异常</div>
+          <div class="stat-note">磁盘管理规则.md（含成片分层）· GitHub Private</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="table-head">
+          <h2>5 大流程 Skill 落地核查明细</h2>
+          <span style="font-size:12px;color:var(--muted-foreground);">Notion 云端 Skill：0 个（全部运行在本地体系）</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>阶段</th>
+                <th>唯一真身位置 (Ai视频Skill)</th>
+                <th>全局软链接状态 (~/.gemini/config/skills)</th>
+                <th>调用的专业内核</th>
+                <th>当前状态说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>流程 1</strong><br><span style="font-size:12px;color:var(--muted-foreground);">剧本+调度</span></td>
+                <td>✅ <code>01-工作流编排/家庭动画/01-剧本与调度/</code><br><span style="font-size:12px;color:var(--muted-foreground);">含 SKILL.md + references/01-剧本与调度入库规则</span></td>
+                <td><span class="tag-ok">✅ 软链接生效（唯一真身）</span><br><code>family-animation-script</code></td>
+                <td style="font-size:12px;">无外部内核<br>直接读 <code>磁盘管理规则.md</code> 只读看图</td>
+                <td style="font-size:12px;">已在总基地编辑即生效，无需同步副本。</td>
+              </tr>
+              <tr>
+                <td><strong>流程 2</strong><br><span style="font-size:12px;color:var(--muted-foreground);">初版分镜</span></td>
+                <td>✅ <code>01-工作流编排/家庭动画/02-初版分镜/</code><br><span style="font-size:12px;color:var(--muted-foreground);">含 SKILL.md + references/02-初版分镜入库规则</span></td>
+                <td><span class="tag-ok">✅ 软链接生效（唯一真身）</span><br><code>family-animation-initial-storyboard</code></td>
+                <td style="font-size:12px;"><code>02-能力插件库/自制_Pixar3D/01-皮克斯喜剧分镜导演_v1.1</code></td>
+                <td style="font-size:12px;">热插拔就绪：替换外部插件仅改 SKILL.md 路径即可。</td>
+              </tr>
+              <tr>
+                <td><strong>流程 3</strong><br><span style="font-size:12px;color:var(--muted-foreground);">确定素材</span></td>
+                <td>✅ <code>01-工作流编排/家庭动画/03-确定与生成素材/</code><br><span style="font-size:12px;color:var(--muted-foreground);">含 SKILL.md + references/03-确定素材入库规则</span></td>
+                <td><span class="tag-ok">✅ 软链接生效（唯一真身）</span><br><code>family-animation-confirm-generate-assets</code></td>
+                <td style="font-size:12px;"><code>02-能力插件库/家庭动画-素材整理脚本</code><br>（5 个 Python 脚本 + 内置生图）</td>
+                <td style="font-size:12px;">已彻底消灭双份脚本副本，全部软链接指向唯一真身。</td>
+              </tr>
+              <tr>
+                <td><strong>流程 4</strong><br><span style="font-size:12px;color:var(--muted-foreground);">分镜定稿</span></td>
+                <td>✅ <code>01-工作流编排/家庭动画/04-按素材优化分镜/</code><br><span style="font-size:12px;color:var(--muted-foreground);">含 SKILL.md + 入库规则 + tension_toolkit.md</span></td>
+                <td><span class="tag-ok">✅ 软链接生效（唯一真身）</span><br><code>family-animation-refine-storyboard</code></td>
+                <td style="font-size:12px;">复用 <code>01-皮克斯喜剧分镜导演_v1.1</code><br>+ 本步自带 <code>tension_toolkit.md</code></td>
+                <td style="font-size:12px;">张力库与入库规则收拢在同一 references 目录，维护极简。</td>
+              </tr>
+              <tr>
+                <td><strong>流程 5</strong><br><span style="font-size:12px;color:var(--muted-foreground);">转clip提示词</span></td>
+                <td>✅ <code>01-工作流编排/家庭动画/05-Clip提示词制作/</code><br><span style="font-size:12px;color:var(--muted-foreground);">含 SKILL.md + references/05-Clip提示词入库规则</span></td>
+                <td><span class="tag-ok">✅ 软链接生效（唯一真身）</span><br><code>family-animation-compile-clips</code></td>
+                <td style="font-size:12px;">双模型路由（均在 <code>02-能力插件库/自制_Pixar3D/</code>）：<br>• <code>02-Seedance25..._v1.1</code><br>• <code>03-HappyWan..._v1.0</code></td>
+                <td style="font-size:12px;">旧版 v1.0 已移入 <code>99-旧版归档</code>，防误用。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cards-2col">
+        <div class="principle-card">
+          <div class="principle-head">
+            <span class="num-badge" style="background: color-mix(in srgb, var(--chart-1) 18%, transparent); color: var(--chart-1);">1</span>
+            <h3>信息形态的 4 次逐级“翻译”</h3>
+          </div>
+          <p>
+            这套流水线本质上是一个<strong>多阶段编译器</strong>：<br>
+            • <b>流程 1</b>：把生活灵感 → 翻译成「有喜剧反差的文学剧本 + 场次调度」<br>
+            • <b>流程 2</b>：把场次调度 → 翻译成「≤14 镜骨架 + 逻辑素材需求」（故意不碰本地真图，避免被素材绑死创意）<br>
+            • <b>流程 3 &amp; 4</b>：把逻辑需求 → 落盘为「真实定妆图」，再反哺校准「真图站位 + 20+ 种多维张力 + 纯线性五维表演」<br>
+            • <b>流程 5</b>：把导演文学（含形容词）→ 翻译成「0 情绪词、0 版权词、纯 3D 肌肉位移与物理时间的机器指令」
+          </p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-head">
+            <span class="num-badge" style="background: color-mix(in srgb, var(--chart-2) 18%, transparent); color: var(--chart-2);">2</span>
+            <h3>“外层胶水 + 内核大脑”的解耦设计</h3>
+          </div>
+          <p>
+            为什么不把所有规则全写进一个大 Skill？因为<strong>项目流程会变，专业手艺要复用</strong>：<br>
+            • <b>外层工作流 Skill（家庭动画专属）</b>：只管「读 Notion 哪一页 → 守什么人工闸门 → 调哪个内核 → 按哪份入库规则写回 Notion」。<br>
+            • <b>底层专业内核（通用资产）</b>：<code>皮克斯分镜导演</code> 既能给流程 2 排初稿，又能给流程 4 精修；明天出了新视频模型（如 Kling/Sora），只需在流程 5 加一条路由，前面 4 步一行不改！
+          </p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-head">
+            <span class="num-badge" style="background: color-mix(in srgb, var(--chart-3) 18%, transparent); color: var(--chart-3);">3</span>
+            <h3>本地磁盘权限的“四段式生命周期”</h3>
+          </div>
+          <p>
+            为了防止 AI 搞乱你的素材总库，5 个阶段对本地磁盘的权限是严格分级的：<br>
+            • <b>流程 1（只读看图）</b>：核对家装和人物现状，确保剧本不写穿帮。<br>
+            • <b>流程 2（完全隔离）</b>：不碰硬盘，纯粹按戏剧逻辑排最佳镜头骨架。<br>
+            • <b>流程 3（唯一写入入口）</b>：且必须过两关人工审核，才用 Python 脚本「先入总库 → 再平铺复制进单集」。<br>
+            • <b>流程 4 &amp; 5（只读锁定）</b>：只看本集单集目录真图，绝不增删改文件，确保最终绑定文件名 100% 真实存在。
+          </p>
+        </div>
+
+        <div class="principle-card">
+          <div class="principle-head">
+            <span class="num-badge" style="background: color-mix(in srgb, var(--chart-4) 18%, transparent); color: var(--chart-4);">4</span>
+            <h3>Notion 状态机与 AI 视频三大防翻车防线</h3>
+          </div>
+          <p>
+            • <b>永不越权的状态机</b>：AI 写完每一步永远只标 <code>🟠 待确认</code>，必须由你亲自点头切 <code>🟢 已确认</code>，绝不碰其他阶段记录。<br>
+            • <b>防幽灵角色</b>（贯穿流程 2→4→5）：单人/双人镜画面栏零提未出镜角色名，防止模型凭空多画一个人。<br>
+            • <b>换装微拆 + 12 格表情洗图</b>（流程 5 独有）：同段换装自动拆成 <code>01A/01B</code>；12 格表情表只由 AI 看图翻译成五官肌肉文字，绝不放进 LibTV 上传槽位。
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 主题初始化与日/夜切换（适配 Notion 浅色/深色模式，兼容受限 iframe 沙箱）
+    // =========================================================================
+    (function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem('fa_mindmap_theme'); } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('fa_mindmap_theme', next); } catch (e) {}
+    });
+
+    // =========================================================================
+    // 数据层 1：全流程运转树状脑图（业务视角）
+    // =========================================================================
+    const FLOW_TREE = {
+      id: 'root',
+      label: '家庭 3D 动画短片\n5 步制作流水线',
+      tag: '全景总纲',
+      colorVar: '--primary',
+      detail: {
+        badge: '全景总纲',
+        title: '家庭 3D 动画短片 · 5 步流水线总览',
+        summary: '以 Notion「家庭动画｜制作流程」为状态中枢、本地「家庭动画」为视觉素材库，通过 5 个边界清晰的工作流阶段，把生活里的萌娃趣事一步步编译成 LibTV 可直接一键复制生视频的高保真 CLIP 提示词。',
+        sections: [
+          { h: '核心运转机制', items: [
+            '每一步只产出一份标准成果，写入 Notion 后统一挂「🟠 待确认」，必须由创作者审核把关，再进入下一步。',
+            '前两步聚焦「故事与镜头骨架」，第 3 步集中「把图配齐落盘」，第 4 步用真图「反哺升级分镜表演」，第 5 步彻底「翻译成机器物理指令」。'
+          ]},
+          { h: '当前架构与版本现状', items: [
+            '5 个流程与自制内核已收拢至 ~/Documents/Ai视频Skill 三区目录，~/.gemini/config/skills/ 全部改为软链接（唯一真身，编辑即生效）。',
+            '纯文本工作流已托管至 GitHub 私有仓库 family-animation-workflow；本地「家庭动画」仅存图片、成片/分段原片与 磁盘管理规则.md。'
+          ]}
+        ]
+      },
+      children: [
+        {
+          id: 's1',
+          label: '流程 1｜剧本 + 调度',
+          sub: '✅ 已装全局 Skill',
+          colorVar: '--chart-1',
+          detail: {
+            badge: '流程 1 · ✅ 已就绪',
+            title: '1-剧本优化与调度（编剧与调度阶段）',
+            summary: '解决「讲什么故事、怎么演出皮克斯喜感」的问题。先只读看看家里现有场景和人物图避免写飘，再共创打磨出完整剧本和场次调度。',
+            sections: [
+              { h: '输入与前置动作', items: [
+                '输入：创作者的日常灵感、剧本初稿或调度卡点。',
+                '开工必查：只读打开「家庭动画」本地图片，核对人物服装/Logo、家装座位朝向、光线时段与外景缺口。'
+              ]},
+              { h: '核心输出（写入 Notion）', items: [
+                '四段式定稿：基础信息（人物着装/场景/道具/节奏曲线）→ 完整剧本 → 场次级镜头与表演调度 → 表演剪辑备忘。',
+                'Notion 状态设为「🟠 待确认」，执行工具标「Gemini」。'
+              ]},
+              { h: '核心红线', items: [
+                '只写到「场次 + 节拍/机位意图」，绝不提前拆镜号、不算逐镜秒数、不写生图/视频提示词。',
+                '本地素材库 100% 只读不写。'
+              ]}
+            ]
+          },
+          children: [
+            { id: 's1-1', label: '开工核图（只读）', sub: '核对人设/服装/家装动线', colorVar: '--chart-1', detail: { badge: '流程 1 · 步骤 1', title: '开工前只读核对本地素材', summary: '读 磁盘管理规则.md，先看本集再看总库，必须真正打开看图（不凭文件名猜），排查人物换装、商业 Logo、家装实际陈设和外景缺口。', sections: [{ h: '为什么要先看图再定稿？', items: ['防止剧本写了不存在的房间格局或搞反座位左右，提前发现外景/道具缺口并让创作者拍板。'] }] } },
+            { id: 's1-2', label: '皮克斯表演共创', sub: '预备动作/定格/快慢反差', colorVar: '--chart-1', detail: { badge: '流程 1 · 步骤 2', title: '共创打磨皮克斯式喜剧调度', summary: '遇到转场或笑点卡点时给 2–3 套方案由创作者拍板，落实预备动作、喜剧停顿定格、身体局部不同步、伏笔信息差与声画匹配转场。', sections: [{ h: '核心技法', items: ['大人急迫 vs 孩子慢条斯理的节奏反差', '用掉菜、搁筷、转眼珠等微动作替代直白台词解释'] }] } },
+            { id: 's1-3', label: '写入 Notion 第 1 步', sub: '剧本与调度稿 → 待确认', colorVar: '--chart-1', detail: { badge: '流程 1 · 步骤 3', title: '按入库规则写入 Notion', summary: '读取「01-剧本与调度入库规则-V1.0.md」，原样写入「1-剧本优化与调度」记录，回读校验无误后状态置为「待确认」。', sections: [{ h: '唯一真身位置', items: ['Ai视频Skill/01-工作流编排/家庭动画/01-剧本与调度/（软链接为 family-animation-script）'] }] } }
+          ]
+        },
+        {
+          id: 's2',
+          label: '流程 2｜初版分镜',
+          sub: '✅ 已装全局 Skill',
+          colorVar: '--chart-2',
+          detail: {
+            badge: '流程 2 · ✅ 已就绪',
+            title: '2-初版分镜（纯净镜头骨架阶段）',
+            summary: '读取 Notion 第 1 步剧本，调用外部「皮克斯喜剧分镜导演 v1.1」内核，排出 ≤14 镜、带 CLIP 预分组与节拍标签的初版分镜。',
+            sections: [
+              { h: '核心设计亮点：故意不碰本地硬盘', items: [
+                '本阶段严禁扫描本地素材库、严禁写 .png/.jpeg 文件名！',
+                '只写「逻辑素材需求」（如：严格 2 人：妈妈着外出装｜餐厅傍晚），让分镜创意完全自由，不被缺图束缚。'
+              ]},
+              { h: '调用内核与产出', items: [
+                '调用内核：02-能力插件库/自制_Pixar3D/01-皮克斯喜剧分镜导演_v1.1（含节奏、镜语、皮克斯真实案例 3 份参考库）。',
+                '输出六大板块：喜剧分析 → CLIP 预分组（3–4 段）→ 9 列逐镜表 → 声音流 → 案例参考 → 微调提示。'
+              ]},
+              { h: '最新状态', items: [
+                '已通过软链接注册为 family-animation-initial-storyboard，并修复了 02-初版分镜入库规则路径前缀与旧阶段号。'
+              ]}
+            ]
+          },
+          children: [
+            { id: 's2-1', label: '读 Notion 第 1 步', sub: '校验剧本状态，不碰硬盘', colorVar: '--chart-2', detail: { badge: '流程 2 · 步骤 1', title: '拉取上游剧本并校验状态', summary: '从 Notion 读取「1-剧本优化与调度」正文。若上游未标「已确认」，先提醒创作者确认（不越权修改上游状态）。本步全程隔离本地素材库。', sections: [{ h: '设计意图', items: ['把“创意排镜”和“找图补图”彻底解耦，避免分镜阶段陷入琐碎找图。'] }] } },
+            { id: 's2-2', label: '调分镜导演内核', sub: '≤14镜 / CLIP预分组 / 防幽灵', colorVar: '--chart-2', detail: { badge: '流程 2 · 步骤 2', title: '调用皮克斯喜剧分镜导演 v1.1', summary: '按 30–50 秒、≤14 镜、单镜 ≤5 秒且动作 ≤3 个的纪律，排出带 [Snap]/[Hold]/[Settle]/[Slow] 节拍标签与设计理由的 9 列分镜表。', sections: [{ h: '防幽灵角色红线', items: ['单人或双人镜的画面描述里，严禁出现未出镜角色的名字，跨镜视线一律用方位词（防视频模型多画人）。'] }] } },
+            { id: 's2-3', label: '写入 Notion 第 2 步', sub: 'X 个分镜 → 待确认', colorVar: '--chart-2', detail: { badge: '流程 2 · 步骤 3', title: '写入 Notion「2-初版分镜」', summary: '兼容 Notion 表格排版（<br /> 换行、<b> 加粗防星号残留），写入后强制回读核验，状态设为「待确认」。', sections: [{ h: '唯一真身位置', items: ['Ai视频Skill/01-工作流编排/家庭动画/02-初版分镜/（软链接为 family-animation-initial-storyboard）'] }] } }
+          ]
+        },
+        {
+          id: 's3',
+          label: '流程 3｜确定素材',
+          sub: '✅ 已装全局 Skill',
+          colorVar: '--chart-3',
+          detail: {
+            badge: '流程 3 · ✅ 已就绪',
+            title: '3-确定与生成素材（唯一磁盘写入与图文审核阶段）',
+            summary: '全流程最核心的资产工程站：对照第 2 步初版分镜盘点总库、逐张看图分类、在 Notion 建真图审核表、用 AI 微调/补图、经两次人工把关后严格按 磁盘管理规则.md 落盘。',
+            sections: [
+              { h: '两道人工审核关卡（极高安全性）', items: [
+                '关卡一：盘点出「已确认 / 建议微调 / 缺失待生成」三区块真图表格，并用大白话讲清改图方案，点头后才启动 AI 生图。',
+                '关卡二：AI 生图先放临时目录并回填进 Notion 第一列做新旧对比，审核通过后才正式写入总库与单集目录。'
+              ]},
+              { h: '5 个 Python 自动化脚本兜底', items: [
+                'scan_assets.py（SHA-256 扫描）、check_plan.py（校验 100% 镜号覆盖）、upload_notion_image.py（自动压缩大图上传）、ingest_library.py（规范入总库）、copy_episode.py（平铺改名入单集）。'
+              ]}
+            ]
+          },
+          children: [
+            { id: 's3-1', label: '脚本扫描 + 逐张看图', sub: '分三块：可用/微调/缺失', colorVar: '--chart-3', detail: { badge: '流程 3 · 步骤 1', title: '只读扫描总库并视觉核验', summary: '运行 scan_assets.py 定位总库与本集副本，亲自打开每张图检查咖啡杯、商标、表情图睡衣领、昼夜光效和 01原图/02AI渲染风格差异。', sections: [{ h: '归并原则', items: ['按「每张素材/缺口一行」归并为：1-已确认可用、2-建议微调、3-缺失待生成。'] }] } },
+            { id: 's3-2', label: 'Notion 真图审核表', sub: '关卡一：先审方案再生图', colorVar: '--chart-3', detail: { badge: '流程 3 · 步骤 2', title: '上传真图建三区块内嵌数据库', summary: '用 upload_notion_image.py 把候选图传上 Notion，第一列直接展示真图（缺图留空），第二列写镜号与修改要求，停下等创作者确认大白话生图方案。', sections: [{ h: '体验优势', items: ['创作者直接在 Notion 里看大图+画廊视图审图，无需翻找本地文件夹。'] }] } },
+            { id: 's3-3', label: '内置 AI 微调与补图', sub: '关卡二：新图回填复审', colorVar: '--chart-3', detail: { badge: '流程 3 · 步骤 3', title: '调用 image-generator 改图补图', summary: '以现有原图为底图（锁五官/户型/材质）生成微调图或缺失道具/场景图；回填 Notion 第一列（微调项新图居左、原图居右）待复审。', sections: [{ h: '防翻车技巧', items: ['01原图转 3D 渲染时，同时喂入同机位写实原图（锁构图）+ 同房间已有 02AI渲染图（锁皮克斯画风）。'] }] } },
+            { id: 's3-4', label: '双步脚本合规落盘', sub: '先入总库 → 再平铺单集', colorVar: '--chart-3', detail: { badge: '流程 3 · 步骤 4', title: '严格按 磁盘管理规则.md 落盘闭环', summary: '复审通过后，先跑 ingest_library.py 入 01-图片总库，再跑 copy_episode.py 自动转 01人物-/02场景-/03道具- 平铺进单集目录（严禁建子目录），复扫确保 SHA-256 一致且 issues 为空。', sections: [{ h: '唯一真身位置', items: ['family-animation-confirm-generate-assets（调用 02-能力插件库/家庭动画-素材整理脚本）'] }] } }
+          ]
+        },
+        {
+          id: 's4',
+          label: '流程 4｜分镜定稿',
+          sub: '✅ 已装全局 Skill',
+          colorVar: '--chart-4',
+          detail: {
+            badge: '流程 4 · ✅ 已就绪',
+            title: '4-按素材优化分镜（真图校准 + 表演张力升级）',
+            summary: '拿着第 3 步落盘的真实图片回头给第 2 步分镜做“精装修”：校准物理空间左右手防穿帮、用 20+ 种多维张力激活配角互动、写出纯线性流畅的导演分镜文学，并精确绑定本集文件名。',
+            sections: [
+              { h: '核心升级：为什么不能跳过第 4 步直接转 CLIP？', items: [
+                '真图一出来，门朝哪开、餐椅谁在左谁在右、哪只手拿筷子才不交叉穿帮、哪镜换装最自然，全都要对照真图重校！',
+                '自带《影视与动画多维张力工具箱》（20+ 种手法），彻底干掉“配角像木头人呆立”和“全集只会一种反差套路”。'
+              ]},
+              { h: '与第 5 步的文风红线', items: [
+                '画面列只写给人顺畅读的纯线性电影画面，大胆用生动情绪词（如“一脸生无可恋”），绝不塞入分块标签或机器肌肉代码。',
+                '设计理由列专放【张力支点】，最后一列专放精确单集文件名和防穿帮边界。'
+              ]}
+            ]
+          },
+          children: [
+            { id: 's4-1', label: '看单集真图校空间', sub: '左右手人体工学/换装点', colorVar: '--chart-4', detail: { badge: '流程 4 · 步骤 1', title: '只读核验单集真图校准物理空间', summary: '读 Notion 第 2、3 步 + 打开本集单集目录每张真图，核对门窗方位、并排座位下的左右手人体工学、高低位体量差、换装切点及需忽略的原图瑕疵。', sections: [{ h: '默认不推倒重排', items: ['保留第 2、3 步已对齐的镜号骨架，仅当真图空间存在硬冲突时才局部调整镜号。'] }] } },
+            { id: 's4-2', label: '多维张力 → 五维精修', sub: '表情/互动/站位/动作/过渡', colorVar: '--chart-4', detail: { badge: '流程 4 · 步骤 2', title: '20+ 种张力驱动五大画面维度', summary: '每镜先从 tension_toolkit.md 选定 1–2 个最契合的张力支点写入「设计理由」，再逐人核查站位、动作、表情、眼神小动作互动、过渡，写透成纯线性流畅中文。', sections: [{ h: '彻底消灭木头人', items: ['多人同框时每个角色都必须有符合当前知情状态的微表情和眼神落点。'] }] } },
+            { id: 's4-3', label: '挂单集真图名入库', sub: 'X 个优化分镜 → 待确认', colorVar: '--chart-4', detail: { badge: '流程 4 · 步骤 3', title: '绑定精确文件名并写入 Notion 第 4 步', summary: '在分镜表最后一列精确挂载 02-单集素材/集号-集名/ 真实文件名、12 格表情借用格号及去瑕疵边界；写入 Notion 并强制回读校验。', sections: [{ h: '唯一真身位置', items: ['Ai视频Skill/01-工作流编排/家庭动画/04-按素材优化分镜/（含 references/tension_toolkit.md）'] }] } }
+          ]
+        },
+        {
+          id: 's5',
+          label: '流程 5｜转 Clip 提示词',
+          sub: '✅ 已装全局 Skill',
+          colorVar: '--chart-5',
+          detail: {
+            badge: '流程 5 · ✅ 已就绪',
+            title: '5-Clip 提示词制作（双模型 3D 物理编译阶段）',
+            summary: '最后一步硬核编译：把第 4 步给人看的“导演文学”，经过换装微拆、12 格表情图洗图、情绪词清零转 3D 肌肉指令，按用户所选模型动态编译成 LibTV 一键复制即用的纯净提示词。',
+            sections: [
+              { h: '三大硬核预处理（实战防翻车精华）', items: [
+                '换装自动微拆：同段内同一角色出现两套服装，自动拆成 01A/01B，严防串色。',
+                '12 格表情表零入槽：AI 亲自看图把表情格转写成五官肌肉位移文字，100% 踢出上传槽位，防带入睡衣领和网格边框。',
+                '整数秒对齐 + 精简 4–6 张高信噪比参考图，按「人物 → 场景 → 道具」编号为 {{Mixed 1..N}}。'
+              ]},
+              { h: '双引擎动态路由', items: [
+                'Seedance 2.5 内核（常规默认）：紧凑中文五段式 + 4 层自然融入叙述 + Snap/Hold/Settle 喜剧锁。',
+                'HappyWan 内核（长镜头/原生音画优选）：额外严守 100% 零版权避审词、道具生命周期闭环、时间戳满格对齐与内嵌对口型拟音。'
+              ]}
+            ]
+          },
+          children: [
+            { id: 's5-1', label: '选模型 + 看图提取五官', sub: 'Seedance / HappyWan / 双模型', colorVar: '--chart-5', detail: { badge: '流程 5 · 步骤 1', title: '确认目标模型并读取第 4 步定稿', summary: '若用户未指定模型，先用快捷选项询问（Seedance 2.5 / HappyWan / 同页双模型对比），默认 16:9 横屏 + LibTV {{Mixed N}}；同时只读看图提取 12 格表情几何特征。', sections: [{ h: '无猜测机制', items: ['支持整集单模型、按段混用模型或同页并排双模型对比。'] }] } },
+            { id: 's5-2', label: '换装微拆 & 洗图编码', sub: '踢12格图 → {{Mixed 1..N}}', colorVar: '--chart-5', detail: { badge: '流程 5 · 步骤 2', title: '槽位清洗与面板整数秒校准', summary: '同段换装拆 01A/01B；带 .5s 的累计秒数向上凑整为 LibTV 可设整数秒；剔除 12 格拼图与未出镜角色，生成 1:1 本地文件名映射表。', sections: [{ h: '统一编号顺序', items: ['① 本段出镜角色单套着装图 → ② 本段场景图 → ③ 独立交互道具图。'] }] } },
+            { id: 's5-3', label: '物理编译 + 12项质检', sub: '情绪词清零 / 左右手消歧', colorVar: '--chart-5', detail: { badge: '流程 5 · 步骤 3', title: '调用所选内核编译并过 Preflight', summary: '清零一切抽象情绪词与比喻（“像…/焦急/温柔”），改为眼睑眉弓肌肉位移；并排座位做「画面左右+内外侧+解剖左右手」三重消歧；HappyWan 额外过零版权词与道具闭环锁。', sections: [{ h: '首帧自包含', items: ['每段 0 秒起幅独立写全姿势、左右手持物与光影，绝不写“继续上一段”。'] }] } },
+            { id: 's5-4', label: '准备卡+纯净代码块入库', sub: '一键 Copy 粘贴到 LibTV', colorVar: '--chart-5', detail: { badge: '流程 5 · 步骤 4', title: '物理隔离排版并写入 Notion 第 5 步', summary: '本地精确文件名只放在上方的上传准备卡与总表里；下方 text 代码块 100% 纯净无备注，点一下 Copy 就能直接粘进 LibTV 生成视频。', sections: [{ h: '唯一真身位置', items: ['Ai视频Skill/01-工作流编排/家庭动画/05-Clip提示词制作/（路由至 Seedance 2.5 / HappyWan 内核）'] }] } }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 数据层 2：Skill 架构与调用关系拓扑脑图（技术视角）
+    // =========================================================================
+    const ARCH_COLUMNS = [
+      { id: 'col-wf', title: '① 工作流编排层（外层胶水）', subtitle: '管阶段流转、审核关卡与 Notion 同步', x: 40 },
+      { id: 'col-core', title: '② 专业方法论内核（可复用大脑）', subtitle: '解耦独立，跨阶段/跨项目复用', x: 370 },
+      { id: 'col-rules', title: '③ 规则契约与参考知识底座', subtitle: '目录规则、入库规范与专业参考库', x: 700 },
+      { id: 'col-io', title: '④ 数据中枢与执行落点', subtitle: 'Notion 状态库 / 本地磁盘 / 外部平台', x: 1030 }
+    ];
+
+    const ARCH_NODES = [
+      { id: 'wf1', col: 0, y: 80, title: '流程 1｜family-animation-script', sub: '✅ 软链接 → 01-工作流编排/.../01-剧本与调度', colorVar: '--success',
+        detail: { badge: '外层编排 · ✅ 软链接', title: '流程 1：剧本优化与调度 Skill', summary: '负责把灵感打磨为皮克斯风格剧本与场次调度。真身位于 Ai视频Skill/01-工作流编排/家庭动画/01-剧本与调度/，通过软链接挂载到全局。',
+          sections: [
+            { h: '直接依赖', items: ['读取 家庭动画/磁盘管理规则.md 与本地素材（只读看图）', '读取 references/01-剧本与调度入库规则-V1.0.md', '写入 Notion 阶段 1'] },
+            { h: '为什么没有外部专业内核？', items: ['剧本共创与调度探讨直接由大模型本身结合皮克斯表演技法完成，无需复杂格式编译或本地脚本。'] }
+          ]
+        }
+      },
+      { id: 'wf2', col: 0, y: 205, title: '流程 2｜initial-storyboard', sub: '✅ 软链接 → 01-工作流编排/.../02-初版分镜', colorVar: '--success',
+        detail: { badge: '外层编排 · ✅ 软链接', title: '流程 2：初版分镜工作流 Skill', summary: '读取 Notion 第 1 步，委托外部「皮克斯喜剧分镜导演 v1.1」生成纯净初版分镜并写回 Notion 第 2 步。刻意不读本地素材盘。',
+          sections: [
+            { h: '调用关系', items: ['上游：读 Notion 阶段 1', '调用内核：02-能力插件库/自制_Pixar3D/01-皮克斯喜剧分镜导演_v1.1', '遵守规则：references/02-初版分镜入库规则-V1.0.md', '下游：写 Notion 阶段 2'] }
+          ]
+        }
+      },
+      { id: 'wf3', col: 0, y: 330, title: '流程 3｜confirm-generate-assets', sub: '✅ 软链接 → 01-工作流编排/.../03-确定与生成素材', colorVar: '--success',
+        detail: { badge: '外层编排 · ✅ 软链接', title: '流程 3：确定与生成素材工作流 Skill', summary: '全流程最重的工程编排器：串联 Notion 上游分镜、素材整理内核（5 个脚本）、内置 AI 生图子代理、Notion 真图审核表与本地落盘。',
+          sections: [
+            { h: '调用关系', items: ['上游：读 Notion 阶段 2', '调用内核：02-能力插件库/家庭动画-素材整理脚本（5 个 Python 脚本）', '调用子代理：内置 image-generator', '遵守规则：磁盘管理规则.md + references/03-确定素材入库规则-V1.0.md', '写入：Notion 阶段 3 + 01-图片总库 + 02-单集素材'] }
+          ]
+        }
+      },
+      { id: 'wf4', col: 0, y: 455, title: '流程 4｜refine-storyboard', sub: '✅ 软链接 → 01-工作流编排/.../04-按素材优化分镜', colorVar: '--success',
+        detail: { badge: '外层编排 · ✅ 软链接', title: '流程 4：按素材优化分镜工作流 Skill', summary: '复用同一个「皮克斯喜剧分镜导演」内核，叠加本 Skill 自带的《多维张力工具箱》，结合单集真图校准站位/左右手并写出纯线性定稿分镜。',
+          sections: [
+            { h: '精妙之处', items: ['与流程 2 共享同一个分镜导演内核，实现「初版骨架」与「真图精修」方法论同源。', '只读查看 02-单集素材，绝不改动本地文件。'] }
+          ]
+        }
+      },
+      { id: 'wf5', col: 0, y: 580, title: '流程 5｜compile-clips', sub: '✅ 软链接 → 01-工作流编排/.../05-Clip提示词制作', colorVar: '--success',
+        detail: { badge: '外层编排 · ✅ 软链接', title: '流程 5：Clip 提示词制作工作流 Skill', summary: '执行换装微拆、12 格表情洗图与 {{Mixed N}} 槽位编号，再按用户选择动态路由到 Seedance 2.5 或 HappyWan 内核编译提示词。',
+          sections: [
+            { h: '调用关系', items: ['上游：读 Notion 阶段 4 + 只读 02-单集素材', '动态路由：02-能力插件库/自制_Pixar3D/ 下 Seedance 2.5 或 HappyWan 内核', '遵守规则：磁盘管理规则.md + references/05-Clip提示词入库规则-V1.0.md', '交付：Notion 阶段 5（一键 Copy 到 LibTV）'] }
+          ]
+        }
+      },
+
+      { id: 'k-dir', col: 1, y: 120, title: '内核｜皮克斯喜剧分镜导演 v1.1', sub: '02-能力插件库/自制_Pixar3D/01-...（流程 2 & 4 复用）', colorVar: '--chart-1',
+        detail: { badge: '独立专业内核', title: '01-皮克斯喜剧分镜导演_v1.1', summary: '不依赖 Notion、不依赖特定目录结构的纯分镜导演大脑。定义喜剧反差核、CLIP 预分组、[Snap]/[Hold] 节拍、防幽灵角色等硬纪律。',
+          sections: [
+            { h: '谁在调用它？', items: ['流程 2（初版分镜）：用来从零搭镜头骨架。', '流程 4（分镜定稿）：用来在真图基础上做喜剧与镜语精修。'] },
+            { h: '配套 3 份参考库', items: ['comedy_beat_rhythm.md（喜剧节拍）', 'animation_shot_grammar.md（动画镜语）', 'pixar_master_cases.md（皮克斯真实案例锚）'] }
+          ]
+        }
+      },
+      { id: 'k-inv', col: 1, y: 260, title: '内核｜素材整理脚本 (5 脚本)', sub: '02-能力插件库/家庭动画-素材整理脚本（软链接生效）', colorVar: '--chart-3',
+        detail: { badge: '独立工程内核', title: '02-能力插件库/家庭动画-素材整理脚本（含 5 个脚本）', summary: '把所有脏活累活工程化、防错化：用 SHA-256 去重扫描、自动压缩大图传 Notion、强制按 磁盘管理规则.md 校验命名入总库与平铺复制到单集。',
+          sections: [
+            { h: '5 个 Python 脚本', items: ['scan_assets.py（只读扫描与 SHA-256 匹配）', 'check_plan.py（镜号覆盖校验）', 'upload_notion_image.py（Notion 图床上传）', 'ingest_library.py（合规入总库）', 'copy_episode.py（平铺改名复制入单集）'] },
+            { h: '唯一真身', items: ['~/.gemini/config/skills/inventory-animation-assets 已改为指向本目录的软链接，改一次即刻生效。'] }
+          ]
+        }
+      },
+      { id: 'k-img', col: 1, y: 375, title: '子代理｜image-generator', sub: '内置 AI 生图/改图引擎（Nano Banana）', colorVar: '--chart-3',
+        detail: { badge: '内置能力引擎', title: '内置 AI 生图子代理（image-generator）', summary: '在流程 3 经关卡一确认后调用，喂入参考原图执行局部去标/改昼夜、01原图转 3D 渲染、或生成缺失道具/延伸场景。',
+          sections: [{ h: '安全约束', items: ['先产出到会话临时目录并回填 Notion 复审，不直接写进正式图片总库。'] }]
+        }
+      },
+      { id: 'k-sd', col: 1, y: 495, title: '内核 A｜Seedance 2.5 编译器 v1.1', sub: '02-能力插件库/自制_Pixar3D/02-...（默认）', colorVar: '--chart-5',
+        detail: { badge: '独立编译内核 A', title: '02-Seedance25皮克斯3D动画CLIP_v1.1', summary: '专为 Seedance 2.5 调优的紧凑中文五段式编译器：四层自然融入叙述、3D 弹性五官、重心递进链与 12 项 Preflight 质检。',
+          sections: [{ h: '配套 4 份参考库', items: ['template_compact_v1.1.md', 'execution_model_3d.md', 'pixar_comedy_rules.md', 'iteration_manual_3d.md（抽卡翻车微调手册）'] }]
+        }
+      },
+      { id: 'k-hw', col: 1, y: 610, title: '内核 B｜HappyWan 编译器 v1.0', sub: '02-能力插件库/自制_Pixar3D/03-...（长镜/原生音画）', colorVar: '--chart-5',
+        detail: { badge: '独立编译内核 B', title: '03-HappyWan皮克斯3D动画CLIP_v1.0', summary: '专为阿里 HappyWan「零自动润色、极严版权风控、强原生音画同步」脾气定制的编译器，自带 100% 零版权避审替换与道具去向闭环锁。',
+          sections: [{ h: '配套 4 份参考库', items: ['template_happywan_v1.0.md', 'happywan_contract_and_moderation.md（避审指南）', 'execution_and_comedy_3d.md', 'iteration_manual_happywan_3d.md'] }]
+        }
+      },
+
+      { id: 'r-agents', col: 2, y: 120, title: '规则文档｜磁盘管理规则.md', sub: '家庭动画/磁盘管理规则.md（含成片分层第 5 节）', colorVar: '--chart-2',
+        detail: { badge: '本地规则文档（非 Skill）', title: '家庭动画｜磁盘管理规则（原 AGENTS.md）', summary: '注意：它不是 Skill，而是图片与视频磁盘命名规则文档！规定「总库存原图、单集存独立平铺副本、03-成片视频按集平铺存放成片/封面/全部中间分段原片」。',
+          sections: [
+            { h: '谁读取它？', items: ['流程 1、3、4、5 以及素材整理内核全部已同步改为读取 磁盘管理规则.md，确保全流程路径和命名零分歧。'] },
+            { h: '第 5 节成片新规（02 集起生效）', items: ['按集建一层目录 03-成片视频/集号-集名/，平铺放 集号-集名-成片.mp4、集号-集名-封面.jpg、原片1-A.mp4 等所有分段原片。'] }
+          ]
+        }
+      },
+      { id: 'r-notion', col: 2, y: 270, title: 'Notion 契约｜5 份入库规则', sub: '已随各步收拢至 01-工作流编排/.../references/', colorVar: '--chart-2',
+        detail: { badge: '交付格式规范', title: '5 份分阶段 Notion 入库规则 V1.0', summary: '已按步骤内聚存放于 01-工作流编排/家庭动画/0X-xxx/references/ 下，与各自 SKILL.md 打包管理。',
+          sections: [{ h: '清单', items: ['01-剧本与调度/references/01-剧本与调度入库规则-V1.0.md', '02-初版分镜/references/02-初版分镜入库规则-V1.0.md', '03-确定与生成素材/references/03-确定素材入库规则-V1.0.md', '04-按素材优化分镜/references/04-优化分镜入库规则-V1.0.md', '05-Clip提示词制作/references/05-Clip提示词入库规则-V1.0.md'] }]
+        }
+      },
+      { id: 'r-tension', col: 2, y: 420, title: '张力库｜tension_toolkit.md', sub: '01-工作流编排/.../04-按素材优化分镜/references/', colorVar: '--chart-4',
+        detail: { badge: '流程 4 专属弹药库', title: '影视与动画多维张力工具箱', summary: '涵盖剧作表演调度、视觉画面 7 大对比、声音节奏 3 大张力、氛围隐喻道具共 20+ 种手法，驱动流程 4 摆脱单一反差套路。',
+          sections: [{ h: '存放位置', items: ['Ai视频Skill/01-工作流编排/家庭动画/04-按素材优化分镜/references/tension_toolkit.md'] }]
+        }
+      },
+      { id: 'r-refs', col: 2, y: 560, title: '内核知识库｜references/', sub: '分镜 3 + 素材 1 + Seedance 4 + HappyWan 4', colorVar: '--chart-1',
+        detail: { badge: '领域知识沉淀', title: '12 份内核专业参考文档', summary: '将皮克斯案例、喜剧节奏、3D 物理力学、避审指南、模板与翻车迭代手册模块化放在各内核的 references/ 目录，按需加载不撑爆主指令。',
+          sections: [{ h: '工程价值', items: ['升级模型模板或补充新踩坑经验时，只改对应的 reference 文件，无需重写整个工作流。'] }]
+        }
+      },
+
+      { id: 'io-notion', col: 3, y: 120, title: '中枢｜Notion 制作流程库', sub: '家庭动画｜制作流程（状态机 + 全文归档）', colorVar: '--primary',
+        detail: { badge: '全局状态中枢', title: 'Notion「家庭动画｜制作流程」数据库', summary: '贯穿全部 5 步的唯一流程总线！每一步的产物都写入对应阶段页面，状态由 AI 挂「🟠 待确认」，创作者审核后手动切「🟢 已确认」。',
+          sections: [{ h: '为什么必须有 Notion 做总线？', items: ['五个流程常常在不同对话窗口里执行，Notion 就是跨会话无损接力的“共享内存”。'] }]
+        }
+      },
+      { id: 'io-lib', col: 3, y: 280, title: '磁盘｜01-图片总库', sub: '原图资产库（仅流程 3 写入）', colorVar: '--chart-3',
+        detail: { badge: '资产总库', title: '家庭动画/01-图片总库/', summary: '按 01-人物/角色名、02-场景（扁平）、03-道具、99-暂不使用 存放原始资产。仅流程 3 审核通过后可通过脚本写入新图。',
+          sections: [{ h: '安全保护', items: ['总库后续改名或停用，绝不影响已做好的单集副本。'] }]
+        }
+      },
+      { id: 'io-ep', col: 3, y: 430, title: '磁盘｜02-单集素材', sub: '本集扁平独立副本（流程 3 写 · 4/5 只读）', colorVar: '--chart-4',
+        detail: { badge: '单集素材包', title: '家庭动画/02-单集素材/集号-集名/', summary: '本集选中的所有图片直接平铺于此，统一重命名为 01人物-/02场景-/03道具-，是流程 4 绑定文件名和流程 5 生成上传清单的唯一真相源。',
+          sections: [{ h: '协作闭环', items: ['流程 3 负责落盘定型 → 流程 4 只读看图校分镜 → 流程 5 只读洗图生成 {{Mixed N}}。'] }]
+        }
+      },
+      { id: 'io-libtv', col: 3, y: 580, title: '出片｜LibTV & 03-成片视频', sub: '一键 Copy 生原片 → 按集归档成片/封面/原片', colorVar: '--chart-5',
+        detail: { badge: '最终生产终点', title: 'LibTV 平台 & 03-成片视频/集号-集名/', summary: '创作者在 Notion 第 5 步页面，按上传准备卡从 02-单集素材 拖入对应图片，点击代码块 Copy 粘贴进 LibTV 生成分段原片，全部归档到 03-成片视频/集号-集名/。',
+          sections: [{ h: '闭环归档范本（02-吃饭睡着了/）', items: ['最终成片：02-吃饭睡着了-成片.mp4', '封面图：02-吃饭睡着了-封面.jpg', '中间分段原片：原片1-A.mp4、原片1-B.mp4、原片2.mp4 等（含备选/多版均可平铺放入）'] }]
+        }
+      }
+    ];
+
+    const ARCH_EDGES = [
+      { from: 'wf2', to: 'k-dir', label: '委托排初稿', type: 'call' },
+      { from: 'wf4', to: 'k-dir', label: '复用精修', type: 'call' },
+      { from: 'wf3', to: 'k-inv', label: '调 5 脚本', type: 'call' },
+      { from: 'wf3', to: 'k-img', label: '微调/补图', type: 'call' },
+      { from: 'wf5', to: 'k-sd', label: '路由 A', type: 'call' },
+      { from: 'wf5', to: 'k-hw', label: '路由 B', type: 'call' },
+
+      { from: 'wf1', to: 'r-agents', label: '读规范', type: 'rule' },
+      { from: 'wf3', to: 'r-agents', label: '严守', type: 'rule' },
+      { from: 'wf4', to: 'r-agents', label: '读规范', type: 'rule' },
+      { from: 'wf5', to: 'r-agents', label: '读规范', type: 'rule' },
+      { from: 'k-inv', to: 'r-agents', label: '脚本校验', type: 'rule' },
+
+      { from: 'wf1', to: 'r-notion', label: '规则 01', type: 'rule' },
+      { from: 'wf2', to: 'r-notion', label: '规则 02', type: 'rule' },
+      { from: 'wf3', to: 'r-notion', label: '规则 03', type: 'rule' },
+      { from: 'wf4', to: 'r-notion', label: '规则 04', type: 'rule' },
+      { from: 'wf5', to: 'r-notion', label: '规则 05', type: 'rule' },
+
+      { from: 'wf4', to: 'r-tension', label: '诊断张力', type: 'rule' },
+      { from: 'k-dir', to: 'r-refs', label: '3 份参考', type: 'rule' },
+      { from: 'k-inv', to: 'r-refs', label: '1 份约定', type: 'rule' },
+      { from: 'k-sd', to: 'r-refs', label: '4 份参考', type: 'rule' },
+      { from: 'k-hw', to: 'r-refs', label: '4 份参考', type: 'rule' },
+
+      { from: 'r-notion', to: 'io-notion', label: '规范读写', type: 'io' },
+      { from: 'k-inv', to: 'io-lib', label: '扫描/入总库', type: 'io' },
+      { from: 'k-inv', to: 'io-ep', label: '平铺复制', type: 'io' },
+      { from: 'k-inv', to: 'io-notion', label: '真图上传', type: 'io' },
+      { from: 'r-agents', to: 'io-lib', label: '约束结构', type: 'io' },
+      { from: 'r-agents', to: 'io-ep', label: '约束命名', type: 'io' },
+      { from: 'wf4', to: 'io-ep', label: '只读核图', type: 'io' },
+      { from: 'wf5', to: 'io-ep', label: '只读洗图', type: 'io' },
+      { from: 'wf5', to: 'io-libtv', label: '一键复制出片', type: 'io' },
+
+      { from: 'wf1', to: 'wf2', label: '经 Notion 交接', type: 'seq' },
+      { from: 'wf2', to: 'wf3', label: '经 Notion 交接', type: 'seq' },
+      { from: 'wf3', to: 'wf4', label: '经 Notion+单集交接', type: 'seq' },
+      { from: 'wf4', to: 'wf5', label: '经 Notion+单集交接', type: 'seq' }
+    ];
+
+    // =========================================================================
+    // 状态管理 & SVG 视口引擎
+    // =========================================================================
+    let currentTab = 'flow';
+    let collapsedSet = new Set();
+    let selectedFlowId = 'root';
+    let selectedArchId = null;
+
+    let panX = 24, panY = 24, scale = 1;
+    let isDragging = false, dragStartX = 0, dragStartY = 0;
+    let contentBounds = { width: 1200, height: 720 };
+
+    const svg = document.getElementById('mindmap-svg');
+    const viewport = document.getElementById('svg-viewport');
+    const detailBody = document.getElementById('detail-body');
+    const detailBadge = document.getElementById('detail-badge');
+    const zoomReadout = document.getElementById('zoom-readout');
+    const legendEl = document.getElementById('canvas-legend');
+    const btnExpandAll = document.getElementById('btn-expand-all');
+    const btnCollapseL2 = document.getElementById('btn-collapse-l2');
+    const btnClearHl = document.getElementById('btn-clear-hl');
+
+    function svgEl(tag, attrs = {}, text = null) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      if (text !== null) el.textContent = text;
+      return el;
+    }
+
+    function applyTransform() {
+      const g = svg.querySelector('#scene-root');
+      if (g) g.setAttribute('transform', `translate(${panX}, ${panY}) scale(${scale})`);
+      zoomReadout.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function fitView() {
+      const rect = viewport.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const pad = 26;
+      const sx = (rect.width - pad * 2) / contentBounds.width;
+      const sy = (rect.height - pad * 2) / contentBounds.height;
+      scale = Math.max(0.4, Math.min(1.08, Math.min(sx, sy)));
+      panX = Math.max(pad, (rect.width - contentBounds.width * scale) / 2);
+      panY = Math.max(pad, (rect.height - contentBounds.height * scale) / 2);
+      applyTransform();
+    }
+
+    function renderDetail(detailObj) {
+      if (!detailObj) return;
+      detailBadge.textContent = detailObj.badge || '详情';
+      let html = `
+        <div>
+          <h3>${detailObj.title}</h3>
+          <p class="detail-summary">${detailObj.summary}</p>
+        </div>
+      `;
+      if (detailObj.sections && detailObj.sections.length) {
+        detailObj.sections.forEach(sec => {
+          html += `
+            <div class="detail-sec">
+              <div class="detail-sec-title">${sec.h}</div>
+              <ul class="detail-list">
+                ${sec.items.map(it => `<li>${it}</li>`).join('')}
+              </ul>
+            </div>
+          `;
+        });
+      }
+      detailBody.innerHTML = html;
+    }
+
+    function renderFlowMindmap(shouldFit = false) {
+      svg.innerHTML = '';
+      const rootG = svgEl('g', { id: 'scene-root' });
+      svg.appendChild(rootG);
+
+      legendEl.innerHTML = `
+        <span class="legend-item"><span class="dot" style="background:var(--success)"></span>5/5 全局 Skill 全部就绪（流程 1～5）</span>
+        <span class="legend-item">点击节点右侧圆圈可展开/折叠分支</span>
+      `;
+      btnExpandAll.classList.remove('hidden');
+      btnCollapseL2.classList.remove('hidden');
+      btnClearHl.classList.add('hidden');
+
+      const colWidths = [220, 235, 255];
+      const colGaps = [75, 80];
+      const nodeH = [66, 56, 48];
+      const vGap = 14;
+      const branchGap = 24;
+
+      function computeLayout(node, depth) {
+        const isCollapsed = collapsedSet.has(node.id);
+        const kids = (!isCollapsed && node.children && node.children.length) ? node.children : [];
+        if (!kids.length) {
+          node._h = nodeH[Math.min(depth, 2)];
+          return node._h;
+        }
+        let total = 0;
+        kids.forEach((c, idx) => {
+          total += computeLayout(c, depth + 1);
+          if (idx < kids.length - 1) total += (depth === 0 ? branchGap : vGap);
+        });
+        node._h = Math.max(nodeH[Math.min(depth, 2)], total);
+        return node._h;
+      }
+
+      function assignCoords(node, depth, x, yTop) {
+        const h = nodeH[Math.min(depth, 2)];
+        const w = colWidths[Math.min(depth, 2)];
+        node._x = x;
+        node._y = yTop + (node._h - h) / 2;
+        node._w = w;
+        node._nh = h;
+        node._depth = depth;
+
+        const isCollapsed = collapsedSet.has(node.id);
+        const kids = (!isCollapsed && node.children && node.children.length) ? node.children : [];
+        if (!kids.length) return;
+
+        let curY = yTop;
+        const nextX = x + w + (colGaps[depth] || 75);
+        kids.forEach(c => {
+          assignCoords(c, depth + 1, nextX, curY);
+          curY += c._h + (depth === 0 ? branchGap : vGap);
+        });
+      }
+
+      const totalH = computeLayout(FLOW_TREE, 0);
+      assignCoords(FLOW_TREE, 0, 24, 24);
+
+      let maxX = 0, maxY = totalH + 48;
+      const edgesG = svgEl('g');
+      const nodesG = svgEl('g');
+      rootG.appendChild(edgesG);
+      rootG.appendChild(nodesG);
+
+      let selectedNodeObj = FLOW_TREE;
+
+      function drawTree(node) {
+        maxX = Math.max(maxX, node._x + node._w + 40);
+        if (node.id === selectedFlowId) selectedNodeObj = node;
+
+        const isCollapsed = collapsedSet.has(node.id);
+        const hasKids = !!(node.children && node.children.length);
+        const kids = (!isCollapsed && hasKids) ? node.children : [];
+
+        kids.forEach(c => {
+          const x1 = node._x + node._w;
+          const y1 = node._y + node._nh / 2;
+          const x2 = c._x;
+          const y2 = c._y + c._nh / 2;
+          const mx = (x1 + x2) / 2;
+          edgesG.appendChild(svgEl('path', {
+            d: `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`,
+            fill: 'none',
+            stroke: `var(${c.colorVar || '--border'})`,
+            'stroke-width': node._depth === 0 ? '2.4' : '1.8',
+            'stroke-opacity': '0.68',
+            class: 'edge-path'
+          }));
+          drawTree(c);
+        });
+
+        const g = svgEl('g', { class: 'node-group' });
+        const isSel = node.id === selectedFlowId;
+        const accent = `var(${node.colorVar || '--primary'})`;
+        const fill = node._depth === 0
+          ? 'var(--primary)'
+          : (isSel ? `color-mix(in srgb, ${accent} 14%, var(--card))` : 'var(--card)');
+        const stroke = isSel ? accent : (node._depth === 0 ? 'var(--primary)' : `color-mix(in srgb, ${accent} 45%, var(--border))`);
+
+        g.appendChild(svgEl('rect', {
+          x: node._x, y: node._y, width: node._w, height: node._nh,
+          rx: node._depth === 0 ? 14 : 10,
+          fill, stroke,
+          'stroke-width': isSel ? '2.5' : '1.5',
+          class: 'node-rect'
+        }));
+
+        if (node._depth > 0) {
+          g.appendChild(svgEl('rect', {
+            x: node._x, y: node._y + 6, width: 4, height: node._nh - 12, rx: 2, fill: accent
+          }));
+        }
+
+        const textX = node._depth === 0 ? node._x + node._w / 2 : node._x + 14;
+        const anchor = node._depth === 0 ? 'middle' : 'start';
+        const lines = node.label.split('\n');
+
+        if (node._depth === 0) {
+          lines.forEach((ln, i) => {
+            g.appendChild(svgEl('text', {
+              x: textX,
+              y: node._y + (lines.length === 1 ? node._nh / 2 + 5 : 27 + i * 20),
+              'text-anchor': anchor,
+              fill: 'var(--primary-foreground)',
+              'font-size': '14',
+              'font-weight': '700'
+            }, ln));
+          });
+        } else {
+          g.appendChild(svgEl('text', {
+            x: textX,
+            y: node.sub ? node._y + 22 : node._y + node._nh / 2 + 5,
+            'text-anchor': anchor,
+            fill: 'var(--foreground)',
+            'font-size': node._depth === 1 ? '13.5' : '12.5',
+            'font-weight': '600'
+          }, node.label));
+
+          if (node.sub) {
+            const subColor = node.sub.includes('✅') ? 'var(--success)' : 'var(--muted-foreground)';
+            g.appendChild(svgEl('text', {
+              x: textX,
+              y: node._y + (node._depth === 1 ? 42 : 38),
+              'text-anchor': anchor,
+              fill: subColor,
+              'font-size': '12'
+            }, node.sub));
+          }
+        }
+
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectedFlowId = node.id;
+          renderFlowMindmap(false);
+        });
+
+        if (hasKids && node._depth > 0) {
+          const btnG = svgEl('g', { style: 'cursor:pointer' });
+          const cx = node._x + node._w;
+          const cy = node._y + node._nh / 2;
+          btnG.appendChild(svgEl('circle', { cx, cy, r: 9, fill: 'var(--card)', stroke: accent, 'stroke-width': '1.6' }));
+          btnG.appendChild(svgEl('text', {
+            x: cx, y: cy + 4, 'text-anchor': 'middle', fill: 'var(--foreground)', 'font-size': '12', 'font-weight': '700'
+          }, isCollapsed ? '+' : '−'));
+          btnG.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (collapsedSet.has(node.id)) collapsedSet.delete(node.id);
+            else collapsedSet.add(node.id);
+            renderFlowMindmap(false);
+          });
+          g.appendChild(btnG);
+        }
+
+        nodesG.appendChild(g);
+      }
+
+      drawTree(FLOW_TREE);
+      contentBounds = { width: maxX, height: maxY };
+      renderDetail(selectedNodeObj.detail);
+      if (shouldFit) fitView();
+      else applyTransform();
+    }
+
+    function renderArchMindmap(shouldFit = false) {
+      svg.innerHTML = '';
+      const rootG = svgEl('g', { id: 'scene-root' });
+      svg.appendChild(rootG);
+
+      legendEl.innerHTML = `
+        <span class="legend-item"><span class="line-swatch" style="background:var(--primary)"></span>Skill 调用内核</span>
+        <span class="legend-item"><span class="line-swatch" style="border-top:2px dashed var(--chart-2);background:transparent;height:0;"></span>读取规则/知识库</span>
+        <span class="legend-item"><span class="line-swatch" style="background:var(--chart-3)"></span>数据读写/交付</span>
+        <span class="legend-item" style="color:var(--foreground);font-weight:600;">👆 点击任意节点高亮完整依赖链</span>
+      `;
+      btnExpandAll.classList.add('hidden');
+      btnCollapseL2.classList.add('hidden');
+      btnClearHl.classList.toggle('hidden', !selectedArchId);
+
+      const defs = svgEl('defs');
+      [['call', 'var(--primary)'], ['rule', 'var(--chart-2)'], ['io', 'var(--chart-3)'], ['seq', 'var(--muted-foreground)']].forEach(([id, col]) => {
+        const m = svgEl('marker', {
+          id: `arrow-${id}`, viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse'
+        });
+        m.appendChild(svgEl('path', { d: 'M 0 1.5 L 9 5 L 0 8.5 z', fill: col }));
+        defs.appendChild(m);
+      });
+      svg.appendChild(defs);
+
+      const colW = 276;
+      const nodeH = 66;
+      const totalH = 710;
+
+      const activeNodes = new Set();
+      const activeEdges = new Set();
+      if (selectedArchId) {
+        activeNodes.add(selectedArchId);
+        ARCH_EDGES.forEach((e, idx) => {
+          if (e.from === selectedArchId || e.to === selectedArchId) {
+            activeEdges.add(idx);
+            activeNodes.add(e.from);
+            activeNodes.add(e.to);
+          }
+        });
+      }
+
+      ARCH_COLUMNS.forEach(col => {
+        rootG.appendChild(svgEl('rect', {
+          x: col.x - 12, y: 12, width: colW + 24, height: totalH - 12, rx: 14,
+          fill: 'color-mix(in srgb, var(--content) 65%, transparent)',
+          stroke: 'var(--border)', 'stroke-width': '1', 'stroke-dasharray': '4 4'
+        }));
+        rootG.appendChild(svgEl('text', { x: col.x + 2, y: 36, fill: 'var(--foreground)', 'font-size': '13.5', 'font-weight': '700' }, col.title));
+        rootG.appendChild(svgEl('text', { x: col.x + 2, y: 54, fill: 'var(--muted-foreground)', 'font-size': '12' }, col.subtitle));
+      });
+
+      const nodeMap = {};
+      ARCH_NODES.forEach(n => {
+        n._x = ARCH_COLUMNS[n.col].x;
+        n._y = n.y;
+        n._w = colW;
+        n._h = nodeH;
+        nodeMap[n.id] = n;
+      });
+
+      const edgesG = svgEl('g');
+      const nodesG = svgEl('g');
+      rootG.appendChild(edgesG);
+      rootG.appendChild(nodesG);
+
+      ARCH_EDGES.forEach((edge, idx) => {
+        const a = nodeMap[edge.from];
+        const b = nodeMap[edge.to];
+        if (!a || !b) return;
+        const isDim = selectedArchId && !activeEdges.has(idx);
+        const isHi = selectedArchId && activeEdges.has(idx);
+
+        let d = '';
+        if (edge.type === 'seq') {
+          const x = a._x + 18;
+          d = `M ${x} ${a._y + a._h} L ${x} ${b._y - 3}`;
+        } else {
+          const x1 = a._x + a._w;
+          const y1 = a._y + a._h / 2;
+          const x2 = b._x - 4;
+          const y2 = b._y + b._h / 2;
+          const dx = Math.max(46, (x2 - x1) * 0.45);
+          const colSpan = Math.abs(b.col - a.col);
+          const curveBias = colSpan > 1 ? (y1 < 350 ? -42 : 42) : 0;
+          d = `M ${x1} ${y1} C ${x1 + dx} ${y1 + curveBias}, ${x2 - dx} ${y2 + curveBias}, ${x2} ${y2}`;
+        }
+
+        const strokeColor = edge.type === 'call' ? 'var(--primary)'
+          : edge.type === 'rule' ? 'var(--chart-2)'
+          : edge.type === 'io' ? 'var(--chart-3)'
+          : 'var(--muted-foreground)';
+
+        edgesG.appendChild(svgEl('path', {
+          d, fill: 'none', stroke: strokeColor,
+          'stroke-width': isHi ? '2.6' : (edge.type === 'call' ? '1.9' : '1.4'),
+          'stroke-dasharray': edge.type === 'rule' ? '5 4' : 'none',
+          'stroke-opacity': isHi ? '0.95' : '0.52',
+          'marker-end': `url(#arrow-${edge.type})`,
+          class: `edge-path ${isDim ? 'dimmed' : ''}`
+        }));
+
+        if (isHi && edge.label && edge.type !== 'seq') {
+          const lx = (a._x + a._w + b._x) / 2;
+          const ly = (a._y + b._y) / 2 + a._h / 2 - 4;
+          const bgW = edge.label.length * 11 + 14;
+          edgesG.appendChild(svgEl('rect', {
+            x: lx - bgW / 2, y: ly - 12, width: bgW, height: 18, rx: 4,
+            fill: 'var(--card)', stroke: strokeColor, 'stroke-width': '1'
+          }));
+          edgesG.appendChild(svgEl('text', {
+            x: lx, y: ly + 1, 'text-anchor': 'middle', fill: 'var(--foreground)', 'font-size': '12', 'font-weight': '600'
+          }, edge.label));
+        }
+      });
+
+      ARCH_NODES.forEach(n => {
+        const isSel = selectedArchId === n.id;
+        const isDim = selectedArchId && !activeNodes.has(n.id);
+        const accent = `var(${n.colorVar || '--primary'})`;
+
+        const g = svgEl('g', { class: `node-group ${isDim ? 'dimmed' : ''}` });
+        g.appendChild(svgEl('rect', {
+          x: n._x, y: n._y, width: n._w, height: n._h, rx: 10,
+          fill: isSel ? `color-mix(in srgb, ${accent} 14%, var(--card))` : 'var(--card)',
+          stroke: isSel ? accent : `color-mix(in srgb, ${accent} 55%, var(--border))`,
+          'stroke-width': isSel ? '2.6' : '1.5',
+          class: 'node-rect'
+        }));
+        g.appendChild(svgEl('rect', { x: n._x, y: n._y + 8, width: 4.5, height: n._h - 16, rx: 2, fill: accent }));
+        g.appendChild(svgEl('text', { x: n._x + 14, y: n._y + 25, fill: 'var(--foreground)', 'font-size': '13', 'font-weight': '700' }, n.title));
+        g.appendChild(svgEl('text', {
+          x: n._x + 14, y: n._y + 47,
+          fill: n.sub.includes('✅') ? 'var(--success)' : 'var(--muted-foreground)',
+          'font-size': '12'
+        }, n.sub));
+
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectedArchId = (selectedArchId === n.id) ? null : n.id;
+          renderArchMindmap(false);
+        });
+        nodesG.appendChild(g);
+      });
+
+      contentBounds = { width: 1360, height: totalH + 24 };
+
+      if (selectedArchId && nodeMap[selectedArchId]) {
+        renderDetail(nodeMap[selectedArchId].detail);
+      } else {
+        renderDetail({
+          badge: '四层架构总览',
+          title: '为什么这套 Skill 要分成四层？',
+          summary: '点击左侧画布中任意一个 Skill、内核或规则卡片，即可瞬间高亮它的所有上下游依赖连线！',
+          sections: [
+            { h: '四层分工一眼看懂', items: [
+              '① 外层编排层：负责「读 Notion → 守人工关卡 → 调内核 → 写回 Notion」，与你的家庭动画项目强绑定。',
+              '② 专业内核层：纯粹的导演/工程/视频编译能力（可跨项目复用，比如流程 2 和流程 4 共享同一个分镜导演内核）。',
+              '③ 规则知识底座：磁盘管理规则.md 管硬盘、5 份入库规则管 Notion、张力库与 references 供随时迭代升级。',
+              '④ 数据落点层：Notion 做跨会话状态总线，本地目录做视觉真相源，最终输出到 LibTV 与 03-成片视频。'
+            ]},
+            { h: '当前架构状态', items: [
+              '最左列的流程 1～5 全部已通过软链接挂载唯一真身（Ai视频Skill/01-工作流编排/家庭动画/），并托管至 GitHub 私有仓库 family-animation-workflow。',
+              '本地「家庭动画」目录纯净保留素材、成片/分段原片与 磁盘管理规则.md（含第 5 节成片分层规则）。'
+            ]}
+          ]
+        });
+      }
+
+      if (shouldFit) fitView();
+      else applyTransform();
+    }
+
+    // 交互绑定
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        if (tab === currentTab) return;
+        currentTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.dataset.active = String(b.dataset.tab === tab));
+        const graphSec = document.getElementById('graph-workspace');
+        const auditSec = document.getElementById('audit-workspace');
+        if (tab === 'audit') {
+          graphSec.classList.add('hidden');
+          auditSec.classList.remove('hidden');
+        } else {
+          auditSec.classList.add('hidden');
+          graphSec.classList.remove('hidden');
+          if (tab === 'flow') renderFlowMindmap(true);
+          else renderArchMindmap(true);
+        }
+      });
+    });
+
+    btnExpandAll.addEventListener('click', () => { collapsedSet.clear(); renderFlowMindmap(true); });
+    btnCollapseL2.addEventListener('click', () => { collapsedSet = new Set(['s1', 's2', 's3', 's4', 's5']); renderFlowMindmap(true); });
+    btnClearHl.addEventListener('click', () => { selectedArchId = null; renderArchMindmap(false); });
+    document.getElementById('btn-zoom-in').addEventListener('click', () => { scale = Math.min(1.8, scale * 1.15); applyTransform(); });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => { scale = Math.max(0.35, scale / 1.15); applyTransform(); });
+    document.getElementById('btn-fit').addEventListener('click', fitView);
+
+    viewport.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      dragStartX = e.clientX - panX;
+      dragStartY = e.clientY - panY;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - dragStartX;
+      panY = e.clientY - dragStartY;
+      applyTransform();
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    viewport.addEventListener('click', () => {
+      if (currentTab === 'arch' && selectedArchId) {
+        selectedArchId = null;
+        renderArchMindmap(false);
+      }
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.09 : 0.92;
+      const nextScale = Math.max(0.35, Math.min(2.0, scale * factor));
+      panX = mx - (mx - panX) * (nextScale / scale);
+      panY = my - (my - panY) * (nextScale / scale);
+      scale = nextScale;
+      applyTransform();
+    }, { passive: false });
+
+    window.addEventListener('resize', () => {
+      if (currentTab !== 'audit') fitView();
+    });
+
+    renderFlowMindmap(true);
+    requestAnimationFrame(() => fitView());
+  </script>
+</body>
+</html>
